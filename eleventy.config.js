@@ -97,6 +97,8 @@ export default async function (eleventyConfig) {
 
     eleventyConfig.addGlobalData("myDate", () => new Date());
 
+    gor = 12;
+
     // collections in reverse chronological order
     eleventyConfig.addCollection("architecture-photography", (col) =>
         col.getFilteredByTag("architecture-photography").reverse(),

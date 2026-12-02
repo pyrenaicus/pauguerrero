@@ -1,23 +1,32 @@
 
-* content structure (replicate for each language, ca, en, es)
-** home
-*** architecture-photography
-**** various single portfolio pages
-*** exhibtions
-**** various single portfolio pages
-*** projects
-**** single project pages
-*** contact
-*** architecture-photographer-barcelona (landing)
-*** retail-architecture-photographer (landing)
-*** cv
-*** about
-*** privacy
-*** terms
+* overview
+** This is an Eleventy static site for a photography portfolio website featuring architecture and landscape photography. The site supports three languages (Catalan, Spanish, English) using Eleventy's i18n plugin.
+* development commands
+** =npm start= starts dev server with live reload (runs =eleventy --serve=)
+** =npm run build= builds site onto =_site= directory
+** =npm run deploy= deploys site via ftp (runs =/scripts/deploy.js=)
+* content structure
+** content is organized by language in =/src/{lang}/=, each language directory contains collections (architecture-photography, exhibitions, projects) and standalone pages (contact, cv, etc...)
+** hom
 * layouts
+** base.njk
+*** base html head
+** home-page.njk
+*** main home page
+** list.njk
+*** base listing page, used for exhibitions portfolio page
+** architecture-photography.njk
+*** markdown pages with frontmatter in each language directory
+*** used in the architecture photography portfolio listing page
+** page.njk
+*** base single page layout
+** project.njk
+*** sinlge project page
 ** architecture-page.njk
 *** used for architecture photography portfolio pages
 *** adds a cta at the end, linking to one of the landing pages, if it's a retail project, to retail, if not to photographer in barcelona.
+** contact.njk
+*** contact page
 ** architecture-photographer-barcelona.njk
 *** uses includes for each translation
 *** use tag "architecture-barcelona" in the portfolio pages we want to display
@@ -25,30 +34,14 @@ they will be added to the collection /architecture-barcelona/, we'll use /imageS
 *** =cta-contact-quote.njk=, call to action in the bottom of page is also an include, it's content translated on _data/languages.js under cta.contactQuote
 *** had to use =ifAsync= so the =imageShortcode= in the included layout properly works.
 
-** architecture-photography.njk
-*** markdown pages with frontmatter in each language directory
-*** used in the architecture photography portfolio listing page
-** base.njk
-*** base html head
-** contact.njk
-*** contact page
-** home-page.njk
-*** main home page
-** list.njk
-*** base listing page, used for exhibitions portfolio page
-** page.njk
-*** base single page layout
-** project.njk
-*** sinlge project page
 ** retail-architecture-photographer.njk
 *** uses includes for each translation
 *** markdown pages with frontmatter in each language directory
 *** select 4 projects with tag/collection "retail-selection"
 *** add cta-contact-retail at the end
 * includes
-** architecture-photographer-barcelona-ca.njk
-** architecture-photographer-barcelona-en.njk
-** architecture-photographer-barcelona-es.njk
+** header.njk
+** footer.njk
 ** cta-architecture-barcelona.njk
 *** used at the end of each individual architecture photography page. It links to =architecture-photographer-barcelona= page
 ** cta-contact-quote.njk
@@ -59,17 +52,13 @@ they will be added to the collection /architecture-barcelona/, we'll use /imageS
 *** just a "request a quote" button leading to contact page
 ** cta-retail-photo.njk
 *** cta used on portfolio pages with tag "retail", it leads to retail architecture photographer landing page
-** footer.njk
-** header.njk
 ** retail-architecture-ca.njk
 ** retail-architecture-en.njk
 ** retail-architecture-es.njk
-* cta, call to action (see includes)
-**  =cta-contact-quote.njk=
-** =cta-architecture-barcelona.njk=
-** =cta-contact-retail.njk=
-* JSON-LD schema
-** src/_includes/schemas/
+** architecture-photographer-barcelona-ca.njk
+** architecture-photographer-barcelona-en.njk
+** architecture-photographer-barcelona-es.njk
+* JSON-LD schema =src/_includes/schemas/=
 ** base-schema.njk
 *** "@type": "WebPage"
 ** breadcrumb-schema.njk
@@ -80,3 +69,48 @@ they will be added to the collection /architecture-barcelona/, we'll use /imageS
 *** ImageObject schema for images shortcode (used in architecture-photography pages)
 ** person-schema.njk
 *** Person schema, used in homepage
+* i18n system
+** aite uses Eleventy's =I18nPlugin= configured in =eleventy.config.js=
+*** default language: English
+*** custom filters:
+**** =locale_url=, transform a URL with the current page’s locale code
+**** =locale_links=, find the other localized content for a specific input file
+*** error mode: =allow-fallback=
+** translations are managed via =/src/_data/languages.js= providing internationalization strings for supported languages.
+*** accessed in templates as =languages.{lang}.{key}=find the other localized content for a specific input file
+* site-wide metadata (name, descriptions, seo) and configuration is in =/src/_data/meta.js= with multilingual suppert
+** data included
+*** site identity
+**** =siteName=, =siteDescription=
+**** =url=
+**** =author=, =authorEmail=, =authorSite=
+*** seo & social media
+**** =meta_Data_opengraph_default=, fallback image for social media previews
+**** =meta_data_mastodonProfile=, mastodon verification link
+**** =siteType=, used for schema.org structured data
+
+** architecture-photography
+*** various single portfolio pages
+** exhibtions
+*** various single portfolio pages
+** projects
+*** single project pages
+** contact
+** architecture-photographer-barcelona (landing)
+** retail-architecture-photographer (landing)
+** cv
+** about
+** privacy
+** terms
+* image handling
+** images for each page are defined in frontmatter, under an =images= array with each image attributes
+** images are handled through three shortcodes:
+*** =imageShortcode=, single responsive image
+**** uses =@11ty/eleventy-img= plugin
+**** generates widths: 300, 400, 600px
+**** formates: webp, jpg
+**** lazy loading enabled
+*** =imagesShortcode=, array of images defined in frontmatter under =images=
+*** =galleryShortcode=, inline gallery from custom frontmatter array
+**** usage: ={% galleryShortcode customGalleryName %}=
+**** for displaying images within content
