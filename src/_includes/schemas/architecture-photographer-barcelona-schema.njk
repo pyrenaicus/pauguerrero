@@ -1,0 +1,30 @@
+{% set comma = joiner() %}
+<script type="application/ld+json">
+[
+{% for item in collections["architecture-barcelona"] %} 
+{% if item.data.lang == page.lang %}
+{{ comma() }}
+{%- set imgPath = "src/" ~ item.data.teaser -%}
+{%- set imageData = imageCollection[imgPath] -%}
+{%- set largestWebp = imageData.webp[imageData.webp.length - 1].url -%}
+
+    {
+      "@context": "https://schema.org/",
+      "@type": "ImageObject",
+      "contentUrl": "{{ largestWebp }}",
+      "name": "{{ item.data.title }}",
+      "description": {{ item.data.intro | default("") | dump | safe }} ,
+      "license": "{{ '/copyright/' | locale_url }}",
+      "acquireLicensePage": "{{ '/copyright/' | locale_url }}",
+      "creator": {
+        "@type": "Person",
+        "name": "{{ meta.author }}"
+       },
+      "creditText": "{{ meta.siteName[page.lang] }}",
+      "copyrightNotice": "{{ meta.author }}"
+    }
+{%- endif -%}
+{%- endfor -%}
+]
+</script>
+
